@@ -1,0 +1,17 @@
+{
+  "name": "token-diet-review-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Promptfoo eval wrapper for raw vs diet codebase review runners",
+  "scripts": {
+    "eval": "promptfoo eval -c promptfooconfig.yaml --no-cache",
+    "eval:slice": "promptfoo eval -c promptfooconfig.yaml --filter-pattern 'case-0[12]' --no-cache",
+    "view": "promptfoo view"
+  },
+  "devDependencies": {
+    "promptfoo": "0.119.7"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
