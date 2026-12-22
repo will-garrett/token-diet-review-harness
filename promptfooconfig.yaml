@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Raw vs diet token-diet bug localization on pallets/click historical fixes
+
+prompts:
+  - |
+    Localize the bug described below. Return the most likely source files and symbols.
+    {{bug_report}}
+
+providers:
+  - id: file://harness/raw_runner.py
+    label: raw_runner
+    config:
+      cases_path: benchmark/cases.yaml
+  - id: file://harness/diet_runner.py
+    label: diet_runner
+    config:
+      cases_path: benchmark/cases.yaml
+
+defaultTest:
+  assert:
+    - type: python
+      value: file://graders/hit_rate.py:file_symbol_hit_rate
+
+# NOTE: expected_files / expected_symbols are CSV strings (not YAML arrays)
+# so Promptfoo does not expand them into a combinatorial test matrix.
+tests:
+  - description: case-01 short help abbreviation (verified)
+    vars:
+      case_id: case-01
+      bug_report: >
+        Short help text abbreviation is wrong when a help paragraph contains
+        abbreviations that end with a period such as "vs.". The short help is
+        truncated too early at the abbreviation period instead of at a real
+        sentence boundary, and ellipsis truncation is inconsistent.
+        Look at how default short help is built from the full help string.
+      expected_files: src/click/utils.py
+      expected_symbols: _make_default_short_help
+
+  - description: case-02 help parameter name collision (verified)
+    vars:
+      case_id: case-02
+      bug_report: >
+        When a user parameter is named "help", parsing breaks because the
+        automatic --help option stores its value under the same name and
+        clobbering occurs during option/argument resolution. The help option
+        registration and get_params collision handling need to keep the
+        automatic help option storage name reserved.
+      expected_files: src/click/core.py
+      expected_symbols: get_help_option, get_params
+
+  - description: case-03 KeyboardInterrupt race in Command.main
+    vars:
+      case_id: case-03
+      bug_report: >
+        Race condition on KeyboardInterrupt arriving inside Command.main():
+        abort handling and echo of Aborted! can race when an interrupt lands
+        during command invocation teardown.
+      expected_files: src/click/core.py
+      expected_symbols: main
+
+  - description: case-04 Sentinel pickle/copy
+    vars:
+      case_id: case-04
+      bug_report: >
+        Sentinel enum members cannot be copied, deep-copied, or pickled correctly.
+        Need custom __copy__, __deepcopy__, and __reduce_ex__ on the Sentinel type.
+      expected_files: src/click/_utils.py
+      expected_symbols: Sentinel
+
+  - description: case-05 show_envvar formatting
+    vars:
+      case_id: case-05
+      bug_report: >
+        show_envvar output is wrong for a sequence envvar or an empty envvar.
+        Option help extras that display environment variable names need to
+        format sequence and empty values correctly.
+      expected_files: src/click/core.py
+      expected_symbols: Option
+
+  - description: case-06 version_option package_name
+    vars:
+      case_id: case-06
+      bug_report: >
+        version_option package_name resolution fails when the top-level module
+        name differs from the distribution/package name on PyPI.
+      expected_files: src/click/decorators.py
+      expected_symbols: version_option
+
+  - description: case-07 Windows pager error reporting
+    vars:
+      case_id: case-07
+      bug_report: >
+        On Windows, when an error is raised inside the pager path, error
+        reporting is wrong. The tempfile pager implementation needs to surface
+        failures instead of swallowing them.
+      expected_files: src/click/_termui_impl.py
+      expected_symbols: _tempfilepager
+
+  - description: case-08 double-bracketed choices in synopsis
+    vars:
+      case_id: case-08
+      bug_report: >
+        Choices are double-bracketed in the synopsis / metavar rendering for
+        arguments. Argument.make_metavar wraps choice values with an extra pair
+        of brackets.
+      expected_files: src/click/core.py
+      expected_symbols: make_metavar, Argument
+
+  - description: case-09 normalized option name clash
+    vars:
+      case_id: case-09
+      bug_report: >
+        After token normalization, an option name can clash such that the
+        intended name becomes unreachable. Command parameter option tables /
+        opts collision detection needs to handle normalized duplicates.
+      expected_files: src/click/core.py
+      expected_symbols: get_params, Command
+
+  - description: case-10 PAGER parameter forwarding
+    vars:
+      case_id: case-10
+      bug_report: >
+        PAGER environment handling should forward all user parameters set in
+        PAGER through the pager resolution path in the termui implementation.
+      expected_files: src/click/_termui_impl.py
+      expected_symbols: _resolve_pager_command

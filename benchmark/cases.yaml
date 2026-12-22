@@ -1,0 +1,171 @@
+# Historical bug-fix localization cases from pallets/click.
+# Snapshot: vendored src/click @ 6d5bac5c712195cbfa9666ba0ecbf0573cdea356
+# Cases case-01 and case-02 are the verified vertical-slice targets.
+cases:
+  - id: case-01
+    verified: true
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    source_commit: 6d5bac5c712195cbfa9666ba0ecbf0573cdea356
+    fix_commit: f67c2bb6c2f055c1c7a57cd46c3697fc26a7742e
+    bug_report: >
+      Short help text abbreviation is wrong when a help paragraph contains
+      abbreviations that end with a period such as "vs.". The short help is
+      truncated too early at the abbreviation period instead of at a real
+      sentence boundary, and ellipsis truncation is inconsistent.
+      Look at how default short help is built from the full help string.
+    keywords: [_make_default_short_help, short_help, abbreviation, ellipsis, utils]
+    expected_files:
+      - src/click/utils.py
+    expected_symbols:
+      - _make_default_short_help
+    notes: "Verified vertical-slice case from Click PR #3865 / commit f67c2bb6"
+
+  - id: case-02
+    verified: true
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    source_commit: 8c1a0a7abbc1c36f70d1f65f3604acc46c5ce6ab
+    fix_commit: b67832c2167e5b0ff6764a8c04a0a9087e697b5a
+    bug_report: >
+      When a user parameter is named "help", parsing breaks because the
+      automatic --help option stores its value under the same name and
+      clobbering occurs during option/argument resolution. The help option
+      registration and get_params collision handling need to keep the
+      automatic help option storage name reserved.
+    keywords: [get_help_option, help_option, get_params, parameter, help]
+    expected_files:
+      - src/click/core.py
+    expected_symbols:
+      - get_help_option
+      - get_params
+    notes: "Verified vertical-slice case from Click PR #3678 / commit b67832c2"
+
+  - id: case-03
+    verified: false
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    fix_commit: 00f257bb8e714064bea16425007543bbc0800445
+    bug_report: >
+      Race condition on KeyboardInterrupt arriving inside Command.main():
+      abort handling and echo of Aborted! can race when an interrupt lands
+      during command invocation teardown.
+    keywords: [KeyboardInterrupt, Abort, main, _echo_aborted]
+    expected_files:
+      - src/click/core.py
+    expected_symbols:
+      - main
+    notes: "Click PR #3818"
+
+  - id: case-04
+    verified: false
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    fix_commit: 4295457ddc7b5ca9a733d59ca40d9651b02b9b1d
+    bug_report: >
+      Sentinel enum members cannot be copied, deep-copied, or pickled correctly.
+      Need custom __copy__, __deepcopy__, and __reduce_ex__ on the Sentinel type.
+    keywords: [Sentinel, pickle, deepcopy, copy, _utils]
+    expected_files:
+      - src/click/_utils.py
+    expected_symbols:
+      - Sentinel
+    notes: "Click PR #3805"
+
+  - id: case-05
+    verified: false
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    fix_commit: 8c73ff134480f436faa0d041bd19aaf949aac22c
+    bug_report: >
+      show_envvar output is wrong for a sequence envvar or an empty envvar.
+      Option help extras that display environment variable names need to
+      format sequence and empty values correctly.
+    keywords: [show_envvar, envvar, Option]
+    expected_files:
+      - src/click/core.py
+    expected_symbols:
+      - Option
+    notes: "Click PR #3884"
+
+  - id: case-06
+    verified: false
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    fix_commit: 7a16b20e8a8a9bb57c7b4f6f15f60f6597478a49
+    bug_report: >
+      version_option package_name resolution fails when the top-level module
+      name differs from the distribution/package name on PyPI. Detecting
+      package_name from __name__/__package__ is brittle.
+    keywords: [version_option, package_name, decorators]
+    expected_files:
+      - src/click/decorators.py
+    expected_symbols:
+      - version_option
+    notes: "Click PR #3582"
+
+  - id: case-07
+    verified: false
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    fix_commit: fc5c7f45da0a4443f60ba2d322fe4bf829977739
+    bug_report: >
+      On Windows, when an error is raised inside the pager path, error
+      reporting is wrong. The tempfile pager implementation needs to surface
+      failures instead of swallowing them.
+    keywords: [_tempfilepager, pager, termui, Windows]
+    expected_files:
+      - src/click/_termui_impl.py
+    expected_symbols:
+      - _tempfilepager
+    notes: "Click PR #3764"
+
+  - id: case-08
+    verified: false
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    fix_commit: 09195f6a92972c4e1bbb5493686456e6ba624520
+    bug_report: >
+      Choices are double-bracketed in the synopsis / metavar rendering for
+      arguments. Argument.make_metavar (or usage pieces) wraps choice values
+      with an extra pair of brackets.
+    keywords: [make_metavar, Argument, synopsis, choices, brackets]
+    expected_files:
+      - src/click/core.py
+    expected_symbols:
+      - make_metavar
+      - Argument
+    notes: "Click PR #3578"
+
+  - id: case-09
+    verified: false
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    fix_commit: 7e2545f4d99bf0233020e6e1c04d2f4e2f46b259
+    bug_report: >
+      After token normalization, an option name can clash such that the
+      intended name becomes unreachable. Command parameter option tables /
+      opts collision detection needs to handle normalized duplicates.
+    keywords: [normalize, opts, duplicate, Command, get_params]
+    expected_files:
+      - src/click/core.py
+    expected_symbols:
+      - get_params
+      - Command
+    notes: "Click commit 7e2545f4"
+
+  - id: case-10
+    verified: false
+    repo: pallets/click
+    snapshot: benchmark/snapshots/pallets-click
+    fix_commit: a6256bfb
+    bug_report: >
+      PAGER environment handling should forward all user parameters set in
+      PAGER through the pager resolution path in the termui implementation
+      (_resolve_pager_command / pager helpers).
+    keywords: [PAGER, _resolve_pager_command, pager, termui]
+    expected_files:
+      - src/click/_termui_impl.py
+    expected_symbols:
+      - _resolve_pager_command
+    notes: "Click pager parameter forwarding"
